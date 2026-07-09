@@ -1,191 +1,3 @@
-// import { Refugi } from "@/types/refugi";
-// import BottomSheet, {
-//   BottomSheetBackdrop,
-//   BottomSheetScrollView,
-// } from "@gorhom/bottom-sheet";
-// import { useCallback, useEffect, useMemo, useRef } from "react";
-// import {
-//   Image,
-//   Linking,
-//   StyleSheet,
-//   Text,
-//   useWindowDimensions,
-//   View,
-// } from "react-native";
-// import RenderHtml from "react-native-render-html";
-
-// type Props = {
-//   refugi: Refugi | null;
-//   onClose?: () => void;
-// };
-
-// const LocationDetails = ({ refugi, onClose }: Props) => {
-//   const snapPoints = useMemo(() => ["25%", "55%", "85%"], []);
-//   const bottomSheetRef = useRef<BottomSheet>(null);
-//   const { width } = useWindowDimensions();
-
-//   useEffect(() => {
-//     if (!refugi) return;
-
-//     bottomSheetRef.current?.expand();
-//   }, [refugi]);
-
-//   const renderBackdrop = useCallback(
-//     (props: any) => (
-//       <BottomSheetBackdrop
-//         {...props}
-//         appearsOnIndex={0}
-//         disappearsOnIndex={-1}
-//         pressBehavior="close"
-//         opacity={0.5}
-//       />
-//     ),
-//     [],
-//   );
-
-//   return (
-//     <BottomSheet
-//       index={-1}
-//       ref={bottomSheetRef}
-//       snapPoints={snapPoints}
-//       enablePanDownToClose
-//       onClose={onClose}
-//       backdropComponent={renderBackdrop}
-//     >
-//       {!refugi ? (
-//         <View style={styles.empty}>
-//           <Text>Select a refuge</Text>
-//         </View>
-//       ) : (
-//         <BottomSheetScrollView contentContainerStyle={styles.content}>
-//           {!!refugi.image && (
-//             <Image
-//               source={{ uri: refugi.image }}
-//               style={styles.image}
-//               resizeMode="cover"
-//             />
-//           )}
-
-//           <Text style={styles.title}>{refugi.name}</Text>
-
-//           {refugi.location && (
-//             <View style={styles.section}>
-//               <Text style={styles.heading}>Address</Text>
-
-//               <Text>
-//                 {[
-//                   refugi.location.address_name,
-//                   refugi.location.street_number_1,
-//                   refugi.location.street_number_2,
-//                   refugi.location.neighborhood_name,
-//                 ]
-//                   .filter(Boolean)
-//                   .join(", ")}
-//               </Text>
-//             </View>
-//           )}
-
-//           {refugi.ownership && (
-//             <View style={styles.section}>
-//               <Text style={styles.heading}>Ownership</Text>
-
-//               <Text>{refugi.ownership}</Text>
-//             </View>
-//           )}
-
-//           {refugi.accessibility && (
-//             <View style={styles.section}>
-//               <Text style={styles.heading}>Accessibility</Text>
-
-//               <Text>{refugi.accessibility}</Text>
-//             </View>
-//           )}
-
-//           {!!refugi.description && refugi.description !== "<p></p>" && (
-//             <View style={styles.section}>
-//               <Text style={styles.heading}>Description</Text>
-
-//               <RenderHtml
-//                 contentWidth={width}
-//                 source={{ html: refugi.description }}
-//               />
-//             </View>
-//           )}
-
-//           {refugi.website && (
-//             <View style={styles.section}>
-//               <Text
-//                 style={styles.link}
-//                 onPress={() =>
-//                   refugi.website && Linking.openURL(refugi.website)
-//                 }
-//               >
-//                 Open website
-//               </Text>
-//             </View>
-//           )}
-
-//           {refugi.timetable && (
-//             <View style={styles.section}>
-//               <Text style={styles.heading}>Horari</Text>
-
-//               <RenderHtml
-//                 contentWidth={width}
-//                 source={{ html: refugi.timetable }}
-//               />
-//             </View>
-//           )}
-
-//           {refugi.features && (
-//             <View style={styles.section}>
-//               <Text style={styles.heading}>Característiques</Text>
-
-//               {refugi.features.map((feature) => (
-//                 <Text>{feature}</Text>
-//               ))}
-//             </View>
-//           )}
-//         </BottomSheetScrollView>
-//       )}
-//     </BottomSheet>
-//   );
-// };
-
-// LocationDetails.displayName = "RefugiBottomSheet";
-
-// export default LocationDetails;
-
-// const styles = StyleSheet.create({
-//   content: {
-//     padding: 20,
-//     gap: 18,
-//   },
-//   empty: {
-//     flex: 1,
-//     justifyContent: "center",
-//     alignItems: "center",
-//   },
-//   image: {
-//     width: "100%",
-//     height: 200,
-//     borderRadius: 12,
-//   },
-//   title: {
-//     fontSize: 24,
-//     fontWeight: "700",
-//   },
-//   section: {
-//     gap: 6,
-//   },
-//   heading: {
-//     fontSize: 16,
-//     fontWeight: "600",
-//   },
-//   link: {
-//     color: "#007AFF",
-//   },
-// });
-
 import { Refugi } from "@/types/refugi";
 import BottomSheet, {
   BottomSheetBackdrop,
@@ -205,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   Image,
   Linking,
+  Platform,
   StyleSheet,
   Text,
   View,
@@ -250,7 +63,7 @@ const LocationDetails = ({ refugi, onClose }: Props) => {
     if (refugi) {
       bottomSheetRef.current?.expand();
     }
-  }, [refugi]);
+  }, [refugi, bottomSheetRef.current]);
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -285,15 +98,20 @@ const LocationDetails = ({ refugi, onClose }: Props) => {
   const openMaps = () => {
     if (!refugi) return;
 
-    Linking.openURL(
-      `https://maps.apple.com/?ll=${refugi.coords.lat},${refugi.coords.lon}`,
-    );
+    const { lat, lon } = refugi.coords;
+
+    const scheme = Platform.select({
+      ios: `maps://?q=&ll=${lat},${lon}`,
+      android: `geo:${lat},${lon}?q=${lat},${lon}`,
+    });
+
+    if (scheme) Linking.openURL(scheme);
   };
 
   return (
     <BottomSheet
       ref={bottomSheetRef}
-      index={-1}
+      index={1}
       snapPoints={snapPoints}
       enablePanDownToClose
       backdropComponent={renderBackdrop}
@@ -302,9 +120,7 @@ const LocationDetails = ({ refugi, onClose }: Props) => {
       backgroundStyle={styles.sheet}
     >
       {!refugi ? (
-        <View style={styles.empty}>
-          <Text style={styles.emptyText}>Select a refuge</Text>
-        </View>
+        <></>
       ) : (
         <BottomSheetScrollView
           showsVerticalScrollIndicator={false}
@@ -421,7 +237,7 @@ const LocationDetails = ({ refugi, onClose }: Props) => {
   );
 };
 
-LocationDetails.displayName = "RefugiBottomSheet";
+LocationDetails.displayName = "LocationDetails";
 
 export default LocationDetails;
 
