@@ -8,7 +8,7 @@ import Mapbox, {
   ShapeSource,
   SymbolLayer,
 } from "@rnmapbox/maps";
-import { Dispatch, SetStateAction, useRef } from "react";
+import { Dispatch, SetStateAction, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 
 Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_TOKEN!);
@@ -20,6 +20,7 @@ type Props = {
 
 export default function Map({ setRefugi }: Props) {
   const { locations, locationsById } = useLocations();
+  const [followUser, setFollowUser] = useState(true);
 
   const camera = useRef<Camera>(null);
   const shapeSource = useRef<ShapeSource>(null);
@@ -28,7 +29,11 @@ export default function Map({ setRefugi }: Props) {
     <MapView style={styles.map} scaleBarEnabled={false} compassEnabled>
       <LocationPuck />
 
-      <Camera ref={camera} followUserLocation followZoomLevel={14} />
+      <Camera
+        ref={camera}
+        followUserLocation={followUser}
+        followZoomLevel={14}
+      />
 
       <ShapeSource
         ref={shapeSource}
@@ -40,11 +45,30 @@ export default function Map({ setRefugi }: Props) {
         onPress={async (event) => {
           const feature = event.features[0];
 
-          if (!feature || feature.properties?.cluster) return;
+          if (!feature) return;
+
+          if (feature.properties?.cluster) {
+            setFollowUser(false);
+
+            const zoom =
+              await shapeSource.current?.getClusterExpansionZoom(feature);
+
+            if (zoom != null && feature.geometry.type === "Point") {
+              camera.current?.setCamera({
+                centerCoordinate: feature.geometry.coordinates,
+                zoomLevel: zoom,
+                animationDuration: 300,
+              });
+            }
+
+            return;
+          }
 
           const refugi = locationsById.get(feature.properties?.id);
 
-          if (refugi) setRefugi(refugi);
+          if (refugi) {
+            setRefugi(refugi);
+          }
         }}
       >
         <CircleLayer

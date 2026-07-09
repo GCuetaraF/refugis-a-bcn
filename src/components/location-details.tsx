@@ -11,6 +11,7 @@ import {
   Info,
   MapPin,
   Navigation,
+  Phone,
   Sparkles,
 } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -136,7 +137,9 @@ const LocationDetails = ({ refugi, onClose }: Props) => {
             <View style={styles.placeholder}>
               <Building2 size={48} color="#9CA3AF" />
 
-              <Text style={styles.placeholderText}>No image available</Text>
+              <Text style={styles.placeholderText}>
+                No hi ha imatge disponible
+              </Text>
             </View>
           )}
 
@@ -157,18 +160,23 @@ const LocationDetails = ({ refugi, onClose }: Props) => {
               icon={<Building2 size={18} color="#6B7280" />}
               label={refugi.ownership}
             />
+
+            <InfoRow
+              icon={<Phone size={18} color={"#6B7280"} />}
+              label={refugi.phone_number}
+            />
           </View>
 
           <View style={styles.actions}>
             <ActionButton
-              title="Navigate"
+              title="Navega"
               icon={<Navigation size={18} color="white" />}
               onPress={openMaps}
             />
 
             {refugi.website && (
               <ActionButton
-                title="Website"
+                title="Pàgina web"
                 variant="secondary"
                 icon={<Globe size={18} color="#2563EB" />}
                 onPress={openWebsite}
@@ -178,7 +186,7 @@ const LocationDetails = ({ refugi, onClose }: Props) => {
 
           {!!refugi.description && refugi.description !== "<p></p>" && (
             <SectionCard
-              title="About"
+              title="Informació"
               icon={<Info size={18} color="#2563EB" />}
             >
               <RenderHtml
@@ -191,7 +199,7 @@ const LocationDetails = ({ refugi, onClose }: Props) => {
 
           {!!refugi.timetable && refugi.timetable.length > 0 && (
             <SectionCard
-              title="Opening hours"
+              title="Horari"
               icon={<Clock3 size={18} color="#2563EB" />}
             >
               <View style={{ gap: 20 }}>
@@ -221,7 +229,7 @@ const LocationDetails = ({ refugi, onClose }: Props) => {
 
           {!!refugi.features?.length && (
             <SectionCard
-              title="Features"
+              title="Característiques"
               icon={<Sparkles size={18} color="#2563EB" />}
             >
               <View style={styles.featureContainer}>

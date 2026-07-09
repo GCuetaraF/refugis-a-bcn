@@ -14,6 +14,7 @@ export default function refugiAdapter(rawData: RefugiRawData[]): Refugi[] {
     image: refugi.image_data?.image ?? null,
     description: refugi.body,
     website: getWebsite(refugi.addresses),
+    phone_number: getPhoneNumber(refugi.values),
     coords: refugi.geo_epgs_4326_latlon
   }))
 }
@@ -92,4 +93,14 @@ function getTimetable(html?: RefugiRawData["timetable"]["html"]): TimetablePerio
   }
 
   return periods;
+}
+
+function getPhoneNumber(values: RefugiRawData["values"]): Refugi["phone_number"] | null {
+  if (!values) return null;
+
+  const phoneNumber = values.find((value) => !!value.phone_value);
+
+  if (!phoneNumber) return null;
+
+  return phoneNumber.phone_value;
 }

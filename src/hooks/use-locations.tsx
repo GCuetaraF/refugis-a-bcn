@@ -1,5 +1,5 @@
+import refugiAdapter from "@/adapters/refugiAdapter";
 import refugisClimatics from "@/data/refugis-climatics-bcn.json";
-import refugiAdapter from "@/sources/refugiAdapter";
 import { Refugi, RefugiRawData } from "@/types/refugi";
 import { useCallback, useMemo } from "react";
 

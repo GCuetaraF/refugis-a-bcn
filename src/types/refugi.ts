@@ -209,6 +209,7 @@ export type Refugi = {
   image: Nullable<string>;
   description: Nullable<string>;
   website: Nullable<string>;
+  phone_number: Nullable<string>;
   coords: { lat: number; lon: number };
 }
 
